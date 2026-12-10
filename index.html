@@ -1,1 +1,251 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ಚಿನ್ವತ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Noto Sans Kannada',sans-serif}
+:root{--paper:#fdf8f0;--cream:#f7ecdd;--ink:#3a2115;--muted:#776b61;--accent:#a85f35;--line:#e8dcc8}
+body{background:var(--paper);color:var(--ink)}
+header{background:var(--cream);padding:22px 4%;display:flex;justify-content:space-between;align-items:center;gap:24px;border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(34px,5vw,52px);color:var(--ink);letter-spacing:.3px}
+header p{color:#666;margin-top:4px}
+nav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+nav a{text-decoration:none}
+nav button{padding:9px 17px;border:1px solid #d8caba;background:#fff;border-radius:30px;cursor:pointer;font-size:15px;color:var(--ink)}
+nav button:hover,nav button.active{background:#c07a4a;color:#fff;border-color:#c07a4a}
+.author-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;text-align:center;min-width:190px;box-shadow:0 4px 16px rgba(0,0,0,.05)}
+.author-box img{width:108px;height:108px;border-radius:50%;object-fit:cover;border:3px solid #f0e0cc;display:block;margin:0 auto}
+.author-box h3{margin-top:10px;font-size:19px}
+.author-box p{font-size:13px;color:#777}
+main{max-width:1280px;margin:0 auto;padding:28px 3% 50px}
+.section-kicker{display:flex;align-items:center;gap:12px;margin:4px 0 16px;color:var(--accent);font-size:14px;font-weight:700;letter-spacing:.3px}
+.section-kicker:after{content:"";height:1px;background:var(--line);flex:1}
+.latest{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;background:#fff;padding:22px;border:1px solid #f0e7dc;border-radius:18px;margin-bottom:34px;box-shadow:0 5px 22px rgba(65,39,20,.05);overflow:hidden}
+.latest .feature-image{width:100%;height:390px;object-fit:cover;border-radius:12px;background:#eee}
+.feature-copy{display:flex;flex-direction:column;justify-content:center;padding:8px 8px 8px 0}
+.article-meta{font-size:13px;color:var(--accent);font-weight:600}
+.latest h2{font-size:clamp(25px,3vw,36px);line-height:1.45;margin:14px 0}
+.latest p{color:#5d554e;line-height:2;font-size:16px;white-space:pre-wrap}
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 
+.category-windows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.category-window{background:#fff;border:1px solid #eadfd2;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(65,39,20,.045);min-width:0}
+.category-window>h2{font-size:20px;text-align:center;padding:15px 10px;background:#f7ecdd;border-bottom:1px solid var(--line);color:var(--ink)}
+.category-posts{padding:12px;display:flex;flex-direction:column;gap:12px;max-height:680px;overflow-y:auto}
+.window-post{border:1px solid #f0e7dc;border-radius:12px;padding:10px;background:#fff}
+.window-post img{width:100%;height:145px;object-fit:cover;border-radius:8px;display:block;background:#eee}
+.window-post h3{font-size:16px;line-height:1.55;margin:9px 1px 5px}
+.window-post small{font-size:11px;color:var(--accent)}
+.window-post p{font-size:13px;line-height:1.8;color:#625950;margin-top:6px;white-space:pre-wrap}
+.window-empty{font-size:13px;color:#87796d;text-align:center;padding:18px 8px;line-height:1.8}
+.card{background:#fff;padding:13px;border:1px solid #f0e7dc;border-radius:15px;box-shadow:0 4px 16px rgba(65,39,20,.04);min-width:0}
+.card img{width:100%;height:190px;object-fit:cover;border-radius:10px;background:#eee}
+.card h3{font-size:19px;line-height:1.5;margin:12px 2px 7px}
+.card small{color:var(--accent);font-size:12px}
+.card p{color:#625950;line-height:1.85;margin:8px 2px 5px;white-space:pre-wrap}
+.empty-state{grid-column:1/-1;background:#fff;padding:28px;border-radius:14px;color:#766b62;text-align:center}
+#adminBtn{position:fixed;bottom:20px;right:20px;background:#3a2115;color:#fff;width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;z-index:99;font-size:21px;box-shadow:0 4px 14px #0003}
+#adminPanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center;padding:16px}
+#adminBox{background:#fff;width:100%;max-width:600px;max-height:90vh;overflow:auto;padding:24px;border-radius:16px}
+#adminBox input,#adminBox textarea,#adminBox select{width:100%;padding:11px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+.admin-action{background:#c07a4a;color:#fff;padding:12px;border:none;border-radius:10px;width:100%;cursor:pointer;font-size:15px}
+@media(max-width:800px){
+ header{flex-direction:column;text-align:center;padding:20px 4%}
+ .author-box{min-width:0;width:100%;max-width:240px}
+ .latest{grid-template-columns:1fr;padding:14px;gap:15px}
+ .latest .feature-image{height:260px}
+ .feature-copy{padding:2px 4px 8px}
+ .category-windows{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .category-window:last-child{grid-column:1/-1}
+ .category-posts{max-height:560px}
+ .window-post img{height:155px}
+}
+@media(max-width:520px){
+ main{padding:20px 4% 40px}
+ nav{justify-content:center}
+ nav button{padding:8px 12px;font-size:13px}
+ .latest .feature-image{height:220px}
+ .category-windows{grid-template-columns:1fr}
+ .category-window:last-child{grid-column:auto}
+ .category-posts{max-height:none}
+ .window-post img{height:200px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ಚಿನ್ವತ</h1>
+    <p>ರಮಣ ಮಹರ್ಷಿ - ರಾಬರ್ಟ್ ಆಡಮ್ಸ್ - ಶ್ರೀನುಡಿ ಪ್ರತಿದಿನದ ಓದು</p>
+    <nav>
+      <button class="active" type="button">ಮುಖಪುಟ</button>
+      <a href="https://ramana-drab.vercel.app/" target="_blank" rel="noopener"><button type="button">ರಮಣ ಮಹರ್ಷಿ</button></a>
+      <a href="https://adamsrobertkannada.vercel.app/" target="_blank" rel="noopener"><button type="button">ರಾಬರ್ಟ್ ಆಡಮ್ಸ್</button></a>
+      <a href="https://sri-nudi.vercel.app/" target="_blank" rel="noopener"><button type="button">ಆಡಮ್ಸ್ ಶ್ರೀನುಡಿ</button></a>
+    </nav>
+  </div>
+  <div class="author-box">
+    <img src="data:image/jpeg;base64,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" alt="ಚಿನ್ವತ (ಸುನಿಲ್)">
+    <h3>ಚಿನ್ವತ (ಸುನಿಲ್)</h3>
+    <p>ಲೇಖಕ /sunilvodaidea</p>
+  </div>
+</header>
+
+<main>
+  <div class="section-kicker">ಇಂದಿನ ವಿಶೇಷ ಬರಹ</div>
+  <section class="latest" id="latestPost">
+    <div class="empty-state">ಬರಹಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</div>
+  </section>
+  <div class="section-kicker">ಮೂರು ಸಾಹಿತ್ಯ ಕಿಟಕಿಗಳು</div>
+  <section class="category-windows" aria-label="ಸಾಹಿತ್ಯ ವಿಭಾಗಗಳು">
+    <section class="category-window"><h2>ರಮಣ ಮಹರ್ಷಿ</h2><div class="category-posts" id="ramanaPosts"><p class="window-empty">ಬರಹಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</p></div></section>
+    <section class="category-window"><h2>ರಾಬರ್ಟ್ ಆಡಮ್ಸ್</h2><div class="category-posts" id="robertPosts"><p class="window-empty">ಬರಹಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</p></div></section>
+    <section class="category-window"><h2>ಶ್ರೀನುಡಿ</h2><div class="category-posts" id="nudiPosts"><p class="window-empty">ಬರಹಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</p></div></section>
+  </section>
+</main>
+
+<button id="adminBtn" type="button" onclick="openAdmin()" aria-label="Admin Login" title="Admin Login">🔑</button>
+<div id="adminPanel">
+  <div id="adminBox">
+    <h2>Admin Panel - ಚಿನ್ವತ</h2>
+    <p id="adminMsg" style="color:#e67e22;font-size:14px;margin:8px 0"></p>
+    <button type="button" onclick="loginGoogle()" style="background:#fff;border:1px solid #ddd;padding:11px;width:100%;border-radius:10px;cursor:pointer">Google ನಿಂದ Login ಮಾಡಿ</button>
+    <p id="loginInfo" style="font-size:13px;color:#666;margin:8px 0">Login ಆಗಿಲ್ಲ</p>
+    <input id="titleInput" placeholder="ಶೀರ್ಷಿಕೆ">
+    <select id="catInput"><option>ರಮಣ ಮಹರ್ಷಿ</option><option>ರಾಬರ್ಟ್ ಆಡಮ್ಸ್</option><option>ಆಡಮ್ಸ್ ಶ್ರೀನುಡಿ</option></select>
+    <input id="imgInput" placeholder="ಫೋಟೋ Link">
+    <textarea id="textInput" rows="5" placeholder="ಶ್ರೀನುಡಿ / ಬರಹ..."></textarea>
+    <button class="admin-action" type="button" onclick="addPost()">+ Add Post - Firebase ಗೆ ಸೇವ್ ಮಾಡು</button>
+    <button type="button" onclick="closeAdmin()" style="margin-top:8px;width:100%;padding:10px;border-radius:10px;cursor:pointer">ಮುಚ್ಚಿ</button>
+  </div>
+</div>
+
+<script>
+/* Firebase Console → Project settings → Your apps → SDK setup → Config ನಲ್ಲಿ ಇರುವ ನಿಜವಾದ ವಿವರಗಳನ್ನು ಇಲ್ಲಿ ಹಾಕಿ. */
+const firebaseConfig={
+  apiKey:"PUT_YOUR_API_KEY",
+  authDomain:"PUT_YOUR_PROJECT.firebaseapp.com",
+  projectId:"PUT_YOUR_PROJECT_ID",
+  storageBucket:"PUT_YOUR_PROJECT.appspot.com",
+  messagingSenderId:"PUT_YOUR_SENDER_ID",
+  appId:"PUT_YOUR_APP_ID"
+};
+const ALLOWED_UID="PUT_YOUR_UID_HERE";
+
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+const auth=firebase.auth();
+let currentUser=null;
+let posts=[];
+
+function openAdmin(){document.getElementById('adminPanel').style.display='flex'}
+function closeAdmin(){document.getElementById('adminPanel').style.display='none'}
+function escapeHTML(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function safeImage(url){
+  const value=String(url||'').trim();
+  return /^https:\/\/[^\s"'<>]+$/i.test(value)?value:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1000';
+}
+function postDate(post){
+  if(post.createdAt && post.createdAt.seconds){
+    return new Date(post.createdAt.seconds*1000).toLocaleDateString('kn-IN');
+  }
+  return post.date||'';
+}
+function render(){
+  const latestEl=document.getElementById('latestPost');
+  if(!posts.length){
+    latestEl.innerHTML='<div class="empty-state">ಇನ್ನೂ ಪೋಸ್ಟ್ ಇಲ್ಲ. Admin ಮೂಲಕ ಮೊದಲ ಬರಹವನ್ನು ಸೇರಿಸಿ.</div>';
+    showCategoryPosts('ramanaPosts',[]);
+    showCategoryPosts('robertPosts',[]);
+    showCategoryPosts('nudiPosts',[]);
+    return;
+  }
+  const latest=posts[0];
+  latestEl.innerHTML=`
+    <img class="feature-image" src="${safeImage(latest.img)}" alt="${escapeHTML(latest.title)}" loading="eager">
+    <div class="feature-copy">
+      <small class="article-meta">✦ ಮುಖ್ಯ ಲೇಖನ &nbsp;•&nbsp; ${escapeHTML(latest.cat)} &nbsp;•&nbsp; ${escapeHTML(postDate(latest))}</small>
+      <h2>${escapeHTML(latest.title)}</h2>
+      <p>${escapeHTML(latest.text)}</p>
+    </div>`;
+  showCategoryPosts('ramanaPosts',posts.filter(p=>isCategory(p.cat,'ರಮಣ')));
+  showCategoryPosts('robertPosts',posts.filter(p=>isCategory(p.cat,'ರಾಬರ್ಟ್')));
+  showCategoryPosts('nudiPosts',posts.filter(p=>isCategory(p.cat,'ಶ್ರೀನುಡಿ')));
+}
+function isCategory(value,key){
+  return String(value||'').toLowerCase().includes(key.toLowerCase());
+}
+function showCategoryPosts(elementId,items){
+  const el=document.getElementById(elementId);
+  if(!items.length){
+    el.innerHTML='<p class="window-empty">ಈ ವಿಭಾಗದಲ್ಲಿ ಇನ್ನೂ ಪೋಸ್ಟ್ ಇಲ್ಲ.</p>';
+    return;
+  }
+  el.innerHTML=items.map(p=>`
+    <article class="window-post">
+      <img src="${safeImage(p.img)}" alt="${escapeHTML(p.title)}" loading="lazy">
+      <h3>${escapeHTML(p.title)}</h3>
+      <small>${escapeHTML(postDate(p))}</small>
+      <p>${escapeHTML(p.text)}</p>
+    </article>`).join('');
+}
+async function loginGoogle(){
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    const res=await auth.signInWithPopup(provider);
+    currentUser=res.user;
+    document.getElementById('loginInfo').innerText="Login ಆಯ್ತು: "+currentUser.email+" | UID: "+currentUser.uid;
+    document.getElementById('adminMsg').innerText=currentUser.uid===ALLOWED_UID
+      ?"✅ ಸ್ವಾಗತ! Admin ಪ್ರವೇಶ ಸಕ್ರಿಯವಾಗಿದೆ."
+      :"❌ ಈ UID ಗೆ Admin ಹಕ್ಕು ಇಲ್ಲ.";
+  }catch(e){alert("Login Error: "+e.message)}
+}
+auth.onAuthStateChanged(user=>{currentUser=user});
+async function loadPosts(){
+  try{
+    const snap=await db.collection("chinvata_posts").orderBy("createdAt","desc").get();
+    posts=snap.docs.map(d=>({id:d.id,...d.data()}));
+    render();
+  }catch(e){
+    console.error("Firebase load error:",e);
+    document.getElementById('latestPost').innerHTML=
+      '<div class="empty-state">Firebase ಸಂಪರ್ಕದಲ್ಲಿ ಸಮಸ್ಯೆ ಇದೆ. Firebase Config ಮತ್ತು Firestore Rules ಪರಿಶೀಲಿಸಿ.</div>';
+    document.getElementById('otherPosts').innerHTML='';
+  }
+}
+async function addPost(){
+  if(!currentUser){alert("ಮೊದಲು Google Login ಮಾಡಿ.");return}
+  if(currentUser.uid!==ALLOWED_UID){alert("ಈ UID ಗೆ Admin ಹಕ್ಕು ಇಲ್ಲ.");return}
+  const t=document.getElementById('titleInput').value.trim();
+  const c=document.getElementById('catInput').value;
+  const img=document.getElementById('imgInput').value.trim()||"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1000";
+  const txt=document.getElementById('textInput').value.trim();
+  if(!t||!txt){alert("ಶೀರ್ಷಿಕೆ ಮತ್ತು ಬರಹ ಎರಡನ್ನೂ ಹಾಕಿ.");return}
+  try{
+    await db.collection("chinvata_posts").add({
+      title:t,cat:c,img:safeImage(img),text:txt,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+      authorUid:currentUser.uid
+    });
+    alert("ಪೋಸ್ಟ್ Firebase ಗೆ ಸೇವ್ ಆಯ್ತು!");
+    document.getElementById('titleInput').value='';
+    document.getElementById('imgInput').value='';
+    document.getElementById('textInput').value='';
+    closeAdmin();
+    await loadPosts();
+  }catch(e){alert("ಪೋಸ್ಟ್ ಸೇವ್ ಆಗಲಿಲ್ಲ: "+e.message)}
+}
+loadPosts();
+</script>
+</body>
+</html>
