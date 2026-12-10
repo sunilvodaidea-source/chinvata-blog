@@ -28,16 +28,14 @@ nav button:hover,nav button.active{background:#c07a4a;color:#fff;border-color:#c
 main{max-width:1280px;margin:0 auto;padding:28px 3% 50px}
 .section-kicker{display:flex;align-items:center;gap:12px;margin:4px 0 16px;color:var(--accent);font-size:14px;font-weight:700;letter-spacing:.3px}
 .section-kicker:after{content:"";height:1px;background:var(--line);flex:1}
-.latest{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;background:#fff;padding:22px;border:1px solid #f0e7dc;border-radius:18px;margin-bottom:34px;box-shadow:0 5px 22px rgba(65,39,20,.05);overflow:hidden}
-.latest .feature-image{width:100%;height:390px;object-fit:cover;border-radius:12px;background:#eee}
-.feature-copy{display:flex;flex-direction:column;justify-content:center;padding:8px 8px 8px 0}
-.article-meta{font-size:13px;color:var(--accent);font-weight:600}
-.latest h2{font-size:clamp(25px,3vw,36px);line-height:1.45;margin:14px 0}
-.latest p{color:#5d554e;line-height:2;font-size:16px;white-space:pre-wrap}
 .posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 
 .category-windows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
 .category-window{background:#fff;border:1px solid #eadfd2;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(65,39,20,.045);min-width:0}
+.source-link{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;background:#fffaf4;border-bottom:1px solid var(--line);font-size:12px}
+.source-link a{color:var(--accent);text-decoration:none;font-weight:600}
+.source-link button{border:1px solid #d8caba;background:#fff;border-radius:20px;padding:5px 10px;color:var(--ink);cursor:pointer;font:inherit}
+.live-site-frame{display:block;width:100%;height:650px;border:0;background:#fff}
 .category-window>h2{font-size:20px;text-align:center;padding:15px 10px;background:#f7ecdd;border-bottom:1px solid var(--line);color:var(--ink)}
 .category-posts{padding:12px;display:flex;flex-direction:column;gap:12px;max-height:680px;overflow-y:auto}
 .window-post{border:1px solid #f0e7dc;border-radius:12px;padding:10px;background:#fff}
@@ -65,7 +63,7 @@ main{max-width:1280px;margin:0 auto;padding:28px 3% 50px}
  .feature-copy{padding:2px 4px 8px}
  .category-windows{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
  .category-window:last-child{grid-column:1/-1}
- .category-posts{max-height:560px}
+ .live-site-frame{height:620px}
  .window-post img{height:155px}
 }
 @media(max-width:520px){
@@ -75,7 +73,7 @@ main{max-width:1280px;margin:0 auto;padding:28px 3% 50px}
  .latest .feature-image{height:220px}
  .category-windows{grid-template-columns:1fr}
  .category-window:last-child{grid-column:auto}
- .category-posts{max-height:none}
+ .live-site-frame{height:680px}
  .window-post img{height:200px}
 }
 </style>
@@ -89,26 +87,34 @@ main{max-width:1280px;margin:0 auto;padding:28px 3% 50px}
       <button class="active" type="button">ಮುಖಪುಟ</button>
       <a href="https://ramana-drab.vercel.app/" target="_blank" rel="noopener"><button type="button">ರಮಣ ಮಹರ್ಷಿ</button></a>
       <a href="https://adamsrobertkannada.vercel.app/" target="_blank" rel="noopener"><button type="button">ರಾಬರ್ಟ್ ಆಡಮ್ಸ್</button></a>
-      <a href="https://sri-nudi.vercel.app/" target="_blank" rel="noopener"><button type="button">ಆಡಮ್ಸ್ ಶ್ರೀನುಡಿ</button></a>
+      <a href="https://sri-nudi.vercel.app/" target="_blank" rel="noopener"><button type="button">ಶ್ರೀ ನುಡಿ</button></a>
     </nav>
   </div>
   <div class="author-box">
     <img src="data:image/jpeg;base64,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" alt="ಚಿನ್ವತ (ಸುನಿಲ್)">
     <h3>ಚಿನ್ವತ (ಸುನಿಲ್)</h3>
-    <p>sunilvodaidea</p>
+    <p>ಲೇಖಕ /sunilvodaidea</p>
   </div>
 </header>
 
 <main>
-  <div class="section-kicker">ಇಂದಿನ ವಿಶೇಷ ಬರಹ</div>
-  <section class="latest" id="latestPost">
-    <div class="empty-state">ಬರಹಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</div>
-  </section>
   <div class="section-kicker">ಮೂರು ಸಾಹಿತ್ಯ ಕಿಟಕಿಗಳು</div>
-  <section class="category-windows" aria-label="ಸಾಹಿತ್ಯ ವಿಭಾಗಗಳು">
-    <section class="category-window"><h2>ರಮಣ ಮಹರ್ಷಿ</h2><div class="category-posts" id="ramanaPosts"><p class="window-empty">ಬರಹಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</p></div></section>
-    <section class="category-window"><h2>ರಾಬರ್ಟ್ ಆಡಮ್ಸ್</h2><div class="category-posts" id="robertPosts"><p class="window-empty">ಬರಹಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</p></div></section>
-    <section class="category-window"><h2>ಶ್ರೀನುಡಿ</h2><div class="category-posts" id="nudiPosts"><p class="window-empty">ಬರಹಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</p></div></section>
+  <section class="category-windows" aria-label="ಲೈವ್ ಸಾಹಿತ್ಯ ವೆಬ್‌ಸೈಟ್‌ಗಳು">
+    <section class="category-window">
+      <h2>ರಮಣ ಮಹರ್ಷಿ</h2>
+      <div class="source-link"><a href="https://ramana-drab.vercel.app/" target="_blank" rel="noopener">ಮೂಲ ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ ↗</a><button type="button" onclick="reloadFrame('ramanaFrame')">ಮರುಲೋಡ್</button></div>
+      <iframe class="live-site-frame" id="ramanaFrame" src="https://ramana-drab.vercel.app/" title="ರಮಣ ಮಹರ್ಷಿ ಲೈವ್ ವೆಬ್‌ಸೈಟ್" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </section>
+    <section class="category-window">
+      <h2>ರಾಬರ್ಟ್ ಆಡಮ್ಸ್</h2>
+      <div class="source-link"><a href="https://adamsrobertkannada.vercel.app/" target="_blank" rel="noopener">ಮೂಲ ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ ↗</a><button type="button" onclick="reloadFrame('robertFrame')">ಮರುಲೋಡ್</button></div>
+      <iframe class="live-site-frame" id="robertFrame" src="https://adamsrobertkannada.vercel.app/" title="ರಾಬರ್ಟ್ ಆಡಮ್ಸ್ ಲೈವ್ ವೆಬ್‌ಸೈಟ್" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </section>
+    <section class="category-window">
+      <h2>ಶ್ರೀನುಡಿ</h2>
+      <div class="source-link"><a href="https://sri-nudi.vercel.app/" target="_blank" rel="noopener">ಮೂಲ ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ ↗</a><button type="button" onclick="reloadFrame('nudiFrame')">ಮರುಲೋಡ್</button></div>
+      <iframe class="live-site-frame" id="nudiFrame" src="https://sri-nudi.vercel.app/" title="ಶ್ರೀನುಡಿ ಲೈವ್ ವೆಬ್‌ಸೈಟ್" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </section>
   </section>
 </main>
 
@@ -120,7 +126,7 @@ main{max-width:1280px;margin:0 auto;padding:28px 3% 50px}
     <button type="button" onclick="loginGoogle()" style="background:#fff;border:1px solid #ddd;padding:11px;width:100%;border-radius:10px;cursor:pointer">Google ನಿಂದ Login ಮಾಡಿ</button>
     <p id="loginInfo" style="font-size:13px;color:#666;margin:8px 0">Login ಆಗಿಲ್ಲ</p>
     <input id="titleInput" placeholder="ಶೀರ್ಷಿಕೆ">
-    <select id="catInput"><option>ರಮಣ ಮಹರ್ಷಿ</option><option>ರಾಬರ್ಟ್ ಆಡಮ್ಸ್</option><option>ಶ್ರೀನುಡಿ</option></select>
+    <select id="catInput"><option>ರಮಣ ಮಹರ್ಷಿ</option><option>ರಾಬರ್ಟ್ ಆಡಮ್ಸ್</option><option>ಆಡಮ್ಸ್ ಶ್ರೀನುಡಿ</option></select>
     <input id="imgInput" placeholder="ಫೋಟೋ Link">
     <textarea id="textInput" rows="5" placeholder="ಶ್ರೀನುಡಿ / ಬರಹ..."></textarea>
     <button class="admin-action" type="button" onclick="addPost()">+ Add Post - Firebase ಗೆ ಸೇವ್ ಮಾಡು</button>
@@ -131,14 +137,15 @@ main{max-width:1280px;margin:0 auto;padding:28px 3% 50px}
 <script>
 /* Firebase Console → Project settings → Your apps → SDK setup → Config ನಲ್ಲಿ ಇರುವ ನಿಜವಾದ ವಿವರಗಳನ್ನು ಇಲ್ಲಿ ಹಾಕಿ. */
 const firebaseConfig={
-  apiKey: "AIzaSyDvQ4ixd4ZH0oF_LY9A0xRsxRpM9F3U6lM",
+  apiKey:"AIzaSyDvQ4ixd4ZH0oF_LY9A0xRsxRpM9F3U6lM",
   authDomain:"chinvata-blog.firebaseapp.com",
   projectId:"chinvata-blog",
   storageBucket:"chinvata-blog.firebasestorage.app",
   messagingSenderId:"838328630804",
-  appId:"1:838328630804:web:99b497898cb6a019637101"
+  appId:"1:838328630804:web:99b497898cb6a019637101",
+  measurementId:"G-2EKWQJ5V7B"
 };
-const ALLOWED_UID ="e4CcPC3r6MdHoJVS10KbTOpwAlg1";
+const ALLOWED_UID="e4CcPC3r6MdHoJVS10KbTOpwAlg1";
 
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
@@ -162,25 +169,9 @@ function postDate(post){
   return post.date||'';
 }
 function render(){
-  const latestEl=document.getElementById('latestPost');
-  if(!posts.length){
-    latestEl.innerHTML='<div class="empty-state">ಇನ್ನೂ ಪೋಸ್ಟ್ ಇಲ್ಲ. Admin ಮೂಲಕ ಮೊದಲ ಬರಹವನ್ನು ಸೇರಿಸಿ.</div>';
-    showCategoryPosts('ramanaPosts',[]);
-    showCategoryPosts('robertPosts',[]);
-    showCategoryPosts('nudiPosts',[]);
-    return;
-  }
-  const latest=posts[0];
-  latestEl.innerHTML=`
-    <img class="feature-image" src="${safeImage(latest.img)}" alt="${escapeHTML(latest.title)}" loading="eager">
-    <div class="feature-copy">
-      <small class="article-meta">✦ ಮುಖ್ಯ ಲೇಖನ &nbsp;•&nbsp; ${escapeHTML(latest.cat)} &nbsp;•&nbsp; ${escapeHTML(postDate(latest))}</small>
-      <h2>${escapeHTML(latest.title)}</h2>
-      <p>${escapeHTML(latest.text)}</p>
-    </div>`;
   showCategoryPosts('ramanaPosts',posts.filter(p=>isCategory(p.cat,'ರಮಣ')));
   showCategoryPosts('robertPosts',posts.filter(p=>isCategory(p.cat,'ರಾಬರ್ಟ್')));
-  showCategoryPosts('nudiPosts',posts.filter(p=>isCategory(p.cat,'ಶ್ರೀನುಡಿ')));
+  showCategoryPosts('nudiPosts',posts.filter(p=>isCategory(p.cat,'ಶ್ರೀನುಡಿ') || isCategory(p.cat,'ಆಡಮ್ಸ್ ಶ್ರೀನುಡಿ')));
 }
 function isCategory(value,key){
   return String(value||'').toLowerCase().includes(key.toLowerCase());
@@ -211,17 +202,17 @@ async function loginGoogle(){
   }catch(e){alert("Login Error: "+e.message)}
 }
 auth.onAuthStateChanged(user=>{currentUser=user});
-async function loadPosts(){
-  try{
-    const snap=await db.collection("chinvata_posts").orderBy("createdAt","desc").get();
-    posts=snap.docs.map(d=>({id:d.id,...d.data()}));
+function loadPosts(){
+  db.collection("chinvata_posts").orderBy("createdAt","desc").onSnapshot(snapshot=>{
+    posts=snapshot.docs.map(d=>({id:d.id,...d.data()}));
     render();
-  }catch(e){
-    console.error("Firebase load error:",e);
-    document.getElementById('latestPost').innerHTML=
-      '<div class="empty-state">Firebase ಸಂಪರ್ಕದಲ್ಲಿ ಸಮಸ್ಯೆ ಇದೆ. Firebase Config ಮತ್ತು Firestore Rules ಪರಿಶೀಲಿಸಿ.</div>';
-    document.getElementById('otherPosts').innerHTML='';
-  }
+  },error=>{
+    console.error("Firebase load error:",error);
+    ['ramanaPosts','robertPosts','nudiPosts'].forEach(id=>{
+      document.getElementById(id).innerHTML=
+        '<p class="window-empty">Firebase ಸಂಪರ್ಕದಲ್ಲಿ ಸಮಸ್ಯೆ ಇದೆ. Config ಮತ್ತು Firestore Rules ಪರಿಶೀಲಿಸಿ.</p>';
+    });
+  });
 }
 async function addPost(){
   if(!currentUser){alert("ಮೊದಲು Google Login ಮಾಡಿ.");return}
@@ -242,7 +233,7 @@ async function addPost(){
     document.getElementById('imgInput').value='';
     document.getElementById('textInput').value='';
     closeAdmin();
-    await loadPosts();
+    // onSnapshot ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಹೊಸ ಪೋಸ್ಟ್ ಅನ್ನು ತೋರಿಸುತ್ತದೆ.
   }catch(e){alert("ಪೋಸ್ಟ್ ಸೇವ್ ಆಗಲಿಲ್ಲ: "+e.message)}
 }
 loadPosts();
